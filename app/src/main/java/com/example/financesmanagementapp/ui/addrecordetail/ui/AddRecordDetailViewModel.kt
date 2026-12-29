@@ -70,11 +70,18 @@ class AddRecordDetailViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    private var isFormPreloaded = false
+
     /**
      * Preloads the form with an existing record so it can be edited.
      * Only meaningful for records already persisted (id != 0).
+     *
+     * Only the first call has effect: the screen asks again every time it is recreated, and
+     * that must not overwrite the changes the user has not saved yet.
      */
     fun initializeFromRecord(record: Record) {
+        if (isFormPreloaded) return
+        isFormPreloaded = true
         _detail.value = record.description
         _selectedCategory.value = record.category
         if (record.date.isNotBlank()) {

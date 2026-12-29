@@ -91,8 +91,13 @@ fun AppNavigation(crashReporter: CrashReporter, featureFlagsRepository: FeatureF
                 addRecordAmountViewModel
             )
         }
-        composable(route = AppScreens.AddRecordDetailScreen.route){
-            val addRecordDetailViewModel: AddRecordDetailViewModel = hiltViewModel()
+        composable(route = AppScreens.AddRecordDetailScreen.route){ detailEntry ->
+            // Scoped to the first step of the flow, not to this one, so what was typed here
+            // survives going back to the amount. It is cleared when the whole flow is left.
+            val flowEntry = remember(detailEntry) {
+                navController.getBackStackEntry(AppScreens.AddRecordAmountScreen.route)
+            }
+            val addRecordDetailViewModel: AddRecordDetailViewModel = hiltViewModel(flowEntry)
             AddRecordDetailScreen(
                 navController = navController,
                 addRecordDetailViewModel
