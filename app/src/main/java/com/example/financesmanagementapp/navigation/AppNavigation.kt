@@ -8,6 +8,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.financesmanagementapp.domain.crash.CrashReporter
@@ -77,31 +78,36 @@ fun AppNavigation(crashReporter: CrashReporter, featureFlagsRepository: FeatureF
                 viewModel = homeViewModel
             )
         }
-        composable(
-            route = AppScreens.AddRecordAmountScreen.route,
-            arguments = listOf(navArgument(AppScreens.AddRecordAmountScreen.RECORD_ID_ARG) {
-                type = NavType.IntType
-                defaultValue = AppScreens.AddRecordAmountScreen.NO_RECORD_ID
-            })
+        navigation(
+            route = AppScreens.RecordFlow.route,
+            startDestination = AppScreens.AddRecordAmountScreen.route
         ) {
-            val addRecordAmountViewModel: AddRecordAmountViewModel = hiltViewModel()
-            AddRecordAmountScreen(
-                navController,
-                it.arguments?.getString("text"),
-                addRecordAmountViewModel
-            )
-        }
-        composable(route = AppScreens.AddRecordDetailScreen.route){ detailEntry ->
-            // Scoped to the first step of the flow, not to this one, so what was typed here
-            // survives going back to the amount. It is cleared when the whole flow is left.
-            val flowEntry = remember(detailEntry) {
-                navController.getBackStackEntry(AppScreens.AddRecordAmountScreen.route)
+            composable(
+                route = AppScreens.AddRecordAmountScreen.route,
+                arguments = listOf(navArgument(AppScreens.AddRecordAmountScreen.RECORD_ID_ARG) {
+                    type = NavType.IntType
+                    defaultValue = AppScreens.AddRecordAmountScreen.NO_RECORD_ID
+                })
+            ) {
+                val addRecordAmountViewModel: AddRecordAmountViewModel = hiltViewModel()
+                AddRecordAmountScreen(
+                    navController,
+                    it.arguments?.getString("text"),
+                    addRecordAmountViewModel
+                )
             }
-            val addRecordDetailViewModel: AddRecordDetailViewModel = hiltViewModel(flowEntry)
-            AddRecordDetailScreen(
-                navController = navController,
-                addRecordDetailViewModel
-            )
+            composable(route = AppScreens.AddRecordDetailScreen.route){ detailEntry ->
+                // Scoped to the flow's graph, so what was typed here survives going back to the
+                // amount without this step depending on the other one. Cleared when the flow is left.
+                val flowEntry = remember(detailEntry) {
+                    navController.getBackStackEntry(AppScreens.RecordFlow.route)
+                }
+                val addRecordDetailViewModel: AddRecordDetailViewModel = hiltViewModel(flowEntry)
+                AddRecordDetailScreen(
+                    navController = navController,
+                    addRecordDetailViewModel
+                )
+            }
         }
         composable(route = AppScreens.ChartsScreen.route) {
             val chartsViewModel: ChartsViewModel = hiltViewModel()
