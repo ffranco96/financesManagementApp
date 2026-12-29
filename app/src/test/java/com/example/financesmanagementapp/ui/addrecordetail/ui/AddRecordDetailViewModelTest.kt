@@ -145,6 +145,23 @@ class AddRecordDetailViewModelTest {
             coVerify(exactly = 1) { saveRecordUseCase(record) }
         }
 
+    @Test
+    fun `given edited fields when initialized again from the record then keeps the user changes`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val record = newRecord(category = selectedCategory(), id = 7)
+            viewModel.initializeFromRecord(record)
+            viewModel.onDetailChange("")
+            viewModel.onCategorySelected(Category())
+            viewModel.onDateSelected(0L)
+            val editedDate = viewModel.selectedDate.value
+
+            viewModel.initializeFromRecord(record)
+
+            assertEquals("", viewModel.detail.value)
+            assertEquals(Category(), viewModel.selectedCategory.value)
+            assertEquals(editedDate, viewModel.selectedDate.value)
+        }
+
     private fun newRecord(category: Category, id: Int = 0): Record = Record(
         id = id,
         amount = -1500.0,
